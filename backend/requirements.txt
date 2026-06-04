@@ -1,0 +1,2 @@
+fastapi[standard]>=0.136.0
+google-genai>=1.0.0

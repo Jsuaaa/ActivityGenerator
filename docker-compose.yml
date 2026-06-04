@@ -1,0 +1,27 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Monta el código para recarga automática; excluye el venv del host.
+      - ./backend:/app
+      - /app/.venv
+    environment:
+      - PYTHONUNBUFFERED=1
+      # Clave del LLM del chatbot. Definir en un .env local (no commitear).
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      # Monta el código pero conserva node_modules del contenedor.
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      # El proxy de Vite alcanza al backend por el nombre del servicio.
+      - VITE_PROXY_TARGET=http://backend:8000
+    depends_on:
+      - backend

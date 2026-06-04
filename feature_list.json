@@ -1,0 +1,183 @@
+{
+  "project": "act-generator",
+  "description": "Generador de actividades educativas (sopas de letras y crucigramas). Sin base de datos: la generación es algorítmica.",
+  "rules": {
+    "one_feature_at_a_time": true,
+    "require_tests_to_close": true,
+    "valid_status": ["pending", "in_progress", "done", "blocked"]
+  },
+  "features": [
+    {
+      "id": 1,
+      "name": "wordsearch_generator",
+      "title": "Generador de sopa de letras (lógica pura)",
+      "description": "Algoritmo determinista que coloca una lista de palabras en una cuadrícula y rellena los huecos con letras aleatorias.",
+      "acceptance": [
+        "Existe backend/app/generators/wordsearch.py con generate_wordsearch(words, size, seed, options)",
+        "Las palabras se colocan sin solaparse de forma incompatible; las celdas compartidas deben coincidir",
+        "Soporta direcciones configurables (horizontal, vertical y, opcionalmente, diagonal e invertida)",
+        "Es determinista: el mismo seed produce la misma cuadrícula",
+        "Devuelve la cuadrícula, las posiciones de cada palabra y las palabras que no se pudieron colocar",
+        "backend/tests/test_wordsearch.py cubre: colocación correcta, determinismo por seed y palabra que no cabe"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "name": "wordsearch_api",
+      "title": "Endpoint POST /api/wordsearch",
+      "description": "Expone el generador de sopa de letras vía FastAPI con validación de entrada.",
+      "acceptance": [
+        "Existe backend/app/routers/wordsearch.py con un router incluido en app/main.py",
+        "Existe backend/app/schemas/wordsearch.py con los modelos pydantic de request/response",
+        "POST /api/wordsearch valida tamaño y palabras (no vacías, que quepan en la cuadrícula)",
+        "Entradas inválidas devuelven 422 con mensaje claro",
+        "backend/tests/test_wordsearch_api.py cubre éxito y validación"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "name": "wordsearch_ui",
+      "title": "Interfaz de sopa de letras",
+      "description": "Formulario de palabras y opciones, render de la cuadrícula generada y vista de solución.",
+      "acceptance": [
+        "Existe un componente que permite introducir palabras y opciones (tamaño, direcciones)",
+        "Llama a POST /api/wordsearch y renderiza la cuadrícula resultante",
+        "Permite alternar entre vista 'para resolver' y 'solución' (resalta las palabras)",
+        "pnpm lint y pnpm build pasan en verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "name": "crossword_generator",
+      "title": "Generador de crucigrama (lógica pura)",
+      "description": "Algoritmo que coloca palabras cruzándose, asigna numeración y marca casillas negras. Usa backtracking.",
+      "acceptance": [
+        "Existe backend/app/generators/crossword.py con generate_crossword(entries, seed, options)",
+        "Las palabras se cruzan en letras compartidas; no hay adyacencias inválidas",
+        "Cada palabra recibe número y orientación (across/down)",
+        "Es determinista por seed y reporta palabras no colocadas",
+        "backend/tests/test_crossword.py cubre cruce válido, numeración y determinismo"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "name": "crossword_api",
+      "title": "Endpoint POST /api/crossword",
+      "description": "Expone el generador de crucigrama vía FastAPI con validación de entrada.",
+      "acceptance": [
+        "Existe backend/app/routers/crossword.py incluido en app/main.py",
+        "Existe backend/app/schemas/crossword.py con modelos pydantic (palabra + pista)",
+        "POST /api/crossword valida entradas y devuelve layout + listas de pistas",
+        "backend/tests/test_crossword_api.py cubre éxito y validación"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "name": "crossword_ui",
+      "title": "Interfaz de crucigrama",
+      "description": "Formulario de palabras y pistas, render del tablero con numeración y lista de pistas.",
+      "acceptance": [
+        "Componente para introducir pares palabra/pista",
+        "Llama a POST /api/crossword y renderiza el tablero con casillas negras y numeración",
+        "Muestra las pistas separadas en horizontales y verticales",
+        "pnpm lint y pnpm build pasan en verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "name": "export_print",
+      "title": "Exportación imprimible (actividad + solución)",
+      "description": "Vista imprimible/PDF de cualquier actividad, con hoja de ejercicio y hoja de solución.",
+      "acceptance": [
+        "Existe una vista imprimible con estilos @media print",
+        "Genera hoja 'para resolver' y hoja 'solución' por separado",
+        "Funciona tanto para sopa de letras como para crucigrama",
+        "pnpm lint y pnpm build pasan en verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "name": "frontend_foundation",
+      "title": "Fundación frontend (Tailwind + design system + capa API)",
+      "description": "Prerequisito de las features de UI (F3, F6, F7). Añade Tailwind a Vite, porta el sistema de diseño del prototipo (primitivos UI, iconos, helpers CSS, fuentes) y crea la capa src/api/ que llama al backend. No compone aún la pantalla completa (eso es F3).",
+      "acceptance": [
+        "tailwindcss + postcss + autoprefixer instalados como devDependencies; tailwind.config.js (darkMode:'class' + fontFamily del prototipo) y postcss.config.js presentes",
+        "frontend/src/index.css con directivas @tailwind + helpers portados de styles.css (variables --accent/--ink, .cell, .cell-hl, .paper-shadow, .ring-focus, skeleton, @media print)",
+        "frontend/index.html con lang='es' y carga de fuentes (Geist, Fraunces, IBM Plex Serif, JetBrains Mono)",
+        "components/ui/* (Button, Input, Textarea, Label, Card, Tabs, Accordion, Checkbox, Switch, Select, Segmented, Badge, Dialog, Toast, Tip) y components/Icons.jsx portados del prototipo, uno por archivo",
+        "lib/cn.js, constants.js (SAMPLE, DEFAULT_SETTINGS, DEFAULT_PDF, ORIENTATION_GROUPS, DIFFICULTY_PRESETS, ACCENT_PALETTE, PDF_FONTS) y hooks/useToast.js",
+        "src/api/{client,wordsearch,crossword}.js con funciones que hacen POST a /api/wordsearch y /api/crossword",
+        "App.jsx queda en un estado mínimo que compila; pnpm lint y pnpm build pasan en verde; pnpm-lock.yaml actualizado"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "name": "frontend_typescript_migration",
+      "title": "Migración completa del frontend a TypeScript",
+      "description": "Migra todo frontend/src de JavaScript (.js/.jsx) a TypeScript (.ts/.tsx) con strict mode, alias @/ y tipos que espejan los schemas Pydantic del backend. Sin cambios de comportamiento. Se ejecuta por capas (tooling, tipos, lib, api, ui, hooks, dominio, cierre), cada capa con implementer + reviewer.",
+      "acceptance": [
+        "Existen tsconfig.json, tsconfig.app.json, tsconfig.node.json y vite.config.ts; ESLint usa typescript-eslint para **/*.{ts,tsx}",
+        "Alias @/* -> src/* operativo en tsconfig y vite.config.ts",
+        "frontend/src/types/ define los contratos de API espejando los schemas Pydantic (nombres de campo exactos: dir_id, number, etc.)",
+        "Todo frontend/src es .ts/.tsx; no quedan .js/.jsx de producto; allowJs:false en la config final",
+        "compilerOptions.strict:true; pnpm typecheck, pnpm lint y pnpm build pasan en verde",
+        "init.sh incluye un paso de typecheck del frontend antes de cerrar",
+        "Sin regresión funcional: la app genera sopa de letras y crucigrama igual que antes"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "name": "chat_llm_service",
+      "title": "Servicio LLM del chatbot (Google Gemini, solo contenido)",
+      "description": "Capa de servicio que conversa con Google Gemini en modo multi-turno y, mediante function calling, traduce la intención del usuario en llamadas a los generadores deterministas existentes (wordsearch.py / crossword.py). El LLM produce SOLO contenido (palabras, pistas, parámetros); el armado de la cuadrícula sigue siendo algorítmico. Stateless: el historial llega en cada petición. La GEMINI_API_KEY se lee de entorno; nunca llega al frontend.",
+      "acceptance": [
+        "Existe backend/app/services/chat.py con una función pública run_chat(messages, ...) que recibe el historial y devuelve la respuesta del asistente más, opcionalmente, una actividad generada",
+        "Usa el SDK google-genai con un system prompt de asistente educativo en español y dos function declarations: generar_sopa(words, options) y generar_crucigrama(entries, options)",
+        "Cuando Gemini llama a una función, el servicio invoca generate_wordsearch / generate_crossword (sin reimplementar la generación) y mapea el resultado a los schemas existentes (WordSearchResponse / CrosswordResponse)",
+        "Si Gemini responde texto (charla o petición de aclaración), no se genera actividad y activity queda en None",
+        "La clave de API se lee de la variable de entorno GEMINI_API_KEY; si falta, se levanta un error de dominio claro (no un stack trace genérico)",
+        "backend/tests/test_chat_service.py cubre con el cliente de Gemini mockeado: (a) función llamada -> se invoca el generador correcto y se devuelve activity, (b) respuesta de solo texto -> activity None, (c) GEMINI_API_KEY ausente -> error controlado",
+        "No introduce base de datos ni estado persistente; respeta las convenciones de docs/conventions.md"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "name": "chat_api",
+      "title": "Endpoint POST /api/chat",
+      "description": "Expone el servicio del chatbot vía FastAPI. Recibe el historial de mensajes y devuelve la respuesta del asistente más la actividad generada (si la hubo).",
+      "acceptance": [
+        "Existe backend/app/routers/chat.py con un router incluido en app/main.py",
+        "Existe backend/app/schemas/chat.py con modelos pydantic: ChatMessage(role, content), ChatRequest(messages), ChatResponse(reply, activity)",
+        "activity es un tipo unión opcional que distingue wordsearch vs crossword reutilizando WordSearchResponse / CrosswordResponse (sin duplicar contratos)",
+        "POST /api/chat valida la entrada (lista de mensajes no vacía, roles válidos) y devuelve 422 ante entradas inválidas",
+        "Errores de configuración del LLM (p. ej. falta de GEMINI_API_KEY) se traducen a una respuesta HTTP clara, sin filtrar stack traces",
+        "backend/tests/test_chat_api.py cubre éxito (con el servicio mockeado) y validación de entrada"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "name": "chat_ui",
+      "title": "Interfaz del chatbot",
+      "description": "Componente de chat conversacional en el frontend que mantiene el historial localmente, llama a POST /api/chat y renderiza la actividad generada reutilizando los componentes de preview existentes.",
+      "acceptance": [
+        "Existe un componente de chat (historial de burbujas usuario/asistente, input, estado de carga) integrado en la app",
+        "La llamada a la API vive en frontend/src/api/chat.ts (no fetch suelto en el componente), tipada con los contratos de src/types",
+        "El historial se mantiene en el cliente y se envía completo en cada petición (sin estado en el backend)",
+        "Cuando la respuesta trae una actividad, se renderiza reutilizando los componentes de preview de sopa de letras / crucigrama existentes",
+        "pnpm typecheck, pnpm lint y pnpm build pasan en verde"
+      ],
+      "status": "done"
+    }
+  ]
+}

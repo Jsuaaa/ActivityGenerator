@@ -1,0 +1,28 @@
+# Contexto de build para el Dockerfile combinado (raíz).
+# Reduce lo que se envía al daemon y evita arrastrar artefactos del host.
+
+# Python
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+
+# Node / frontend
+**/node_modules/
+frontend/dist/
+
+# Entorno y secretos
+.env
+**/.env
+.env.local
+**/.env.local
+
+# Control de versiones y meta del repo
+.git/
+.gitignore
+
+# Material de coordinación (no necesario en la imagen)
+progress/
+.claude/
+docs/
+*.md

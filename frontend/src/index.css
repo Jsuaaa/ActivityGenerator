@@ -1,0 +1,202 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Base ---------- */
+:root {
+  /* --accent drives the PRINTED activity (user-selectable). Defaults to ink. */
+  --accent: #1a1a1a;
+  --accent-soft: #f4f3f1;
+  --accent-fg: white;
+
+  /* --ink drives the editorial CHROME (monochrome, not user-selectable) */
+  --ink: #1a1a1a;
+  --ink-fg: #ffffff;
+  --ink-soft: #f4f3f1;
+  --hair: rgba(23, 23, 23, 0.14);   /* hairline rule */
+  --hair-strong: rgba(23, 23, 23, 0.85);
+}
+html.dark {
+  --accent-soft: hsl(239 40% 18%);
+  --ink: #f1efe9;          /* near-paper: inverts on dark */
+  --ink-fg: #161616;
+  --ink-soft: rgba(241, 239, 233, 0.08);
+  --hair: rgba(241, 239, 233, 0.16);
+  --hair-strong: rgba(241, 239, 233, 0.78);
+}
+
+html, body { height: 100%; }
+body {
+  font-feature-settings: "cv11", "ss01";
+  background-color: #faf9f7;
+  color: #0f172a;
+}
+html.dark body {
+  background-color: #020617;
+  color: #f1f5f9;
+}
+
+/* ---------- Editorial typography helpers ---------- */
+.font-display { font-family: 'Fraunces', Georgia, serif; }
+.eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(120 113 108);
+}
+.dark .eyebrow { color: rgb(168 162 158); }
+
+/* Hairline rule + terminal dot (the resume "Profile ———•" signature) */
+.section-rule {
+  height: 1px;
+  background: var(--hair);
+  flex: 1 1 auto;
+}
+.section-dot {
+  height: 5px; width: 5px; border-radius: 999px;
+  background: var(--hair-strong);
+  flex: 0 0 auto;
+}
+
+/* ---------- Ink (chrome) helpers ---------- */
+.bg-ink { background-color: var(--ink); }
+.text-ink { color: var(--ink); }
+.border-ink { border-color: var(--ink); }
+.bg-ink-soft { background-color: var(--ink-soft); }
+.btn-ink {
+  background-color: var(--ink);
+  color: var(--ink-fg);
+}
+.btn-ink:hover { filter: brightness(1.12); }
+.dark .btn-ink:hover { filter: brightness(0.94); }
+.btn-ink:active { filter: brightness(1.2); }
+
+/* ---------- Floating paper (preview mat) ---------- */
+.paper-shadow {
+  box-shadow:
+    0 1px 1px rgba(23,23,23,0.04),
+    0 10px 24px -8px rgba(23,23,23,0.18),
+    0 28px 60px -24px rgba(23,23,23,0.22);
+}
+.dark .paper-shadow {
+  box-shadow:
+    0 1px 1px rgba(0,0,0,0.3),
+    0 18px 48px -16px rgba(0,0,0,0.6);
+}
+
+/* ---------- Focus ring (shadcn-ish) ---------- */
+.ring-focus:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px white, 0 0 0 4px var(--accent);
+}
+.dark .ring-focus:focus-visible {
+  box-shadow: 0 0 0 2px rgb(2 6 23), 0 0 0 4px var(--accent);
+}
+
+/* ---------- Scrollbar ---------- */
+.thin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100,116,139,.3); border-radius: 999px;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,.5); }
+
+/* ---------- Accent helpers (so we can change accent via CSS var) ---------- */
+.bg-accent { background-color: var(--accent); }
+.bg-accent\/10 { background-color: color-mix(in oklch, var(--accent) 10%, transparent); }
+.bg-accent\/15 { background-color: color-mix(in oklch, var(--accent) 15%, transparent); }
+.bg-accent-soft { background-color: var(--accent-soft); }
+.text-accent { color: var(--accent); }
+.text-accent-fg { color: var(--accent-fg); }
+.border-accent { border-color: var(--accent); }
+.ring-accent { --tw-ring-color: var(--accent); }
+.hover\:bg-accent:hover { background-color: var(--accent); }
+.btn-accent {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+}
+.btn-accent:hover { filter: brightness(0.95); }
+.btn-accent:active { filter: brightness(0.9); }
+
+/* ---------- Grid cells (preview) ---------- */
+.cell {
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  text-transform: uppercase;
+  position: relative;
+}
+.cell-num {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: 7px;
+  font-weight: 500;
+  opacity: 0.7;
+  line-height: 1;
+}
+
+/* ---------- Highlight word path (sopa de letras "con respuestas") ---------- */
+.cell-hl {
+  background: color-mix(in oklch, var(--accent) 22%, transparent);
+}
+.cell-hl-strong {
+  background: color-mix(in oklch, var(--accent) 35%, transparent);
+  color: var(--accent);
+}
+
+/* ---------- Animations ---------- */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.animate-fade-in { animation: fadeIn 220ms ease-out both; }
+
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.skeleton {
+  background: linear-gradient(90deg, rgba(148,163,184,.10) 0%, rgba(148,163,184,.25) 50%, rgba(148,163,184,.10) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* ---------- Print stylesheet ---------- */
+@media print {
+  @page { size: A4; margin: 18mm 16mm; }
+  body * { visibility: hidden; }
+  .printable, .printable * { visibility: visible; }
+  .printable {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    background: white;
+    color: black;
+  }
+  /* Preserve grid fills, accent ink and answer-key highlights when printing. */
+  .printable, .printable * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* The on-screen "floating paper" shadow is noise on paper. */
+  .printable .paper-shadow { box-shadow: none !important; }
+  .no-print { display: none !important; }
+  .page-break { page-break-before: always; }
+}
+
+/* When generating PDF / printing, we want the preview area to look like the page */
+.pdf-sheet {
+  background: white;
+  color: #0f172a;
+}
+
+/* ---------- Dark-mode form controls (robust override for CDN cascade quirk) ---------- */
+html.dark input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+html.dark textarea,
+html.dark select {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: rgb(30 41 59) !important;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: rgb(100 116 139);
+}
